@@ -376,7 +376,6 @@ document.getElementById('btnCopiar').onclick=function(){
 /* ---------- início ---------- */
 document.getElementById('statusCom').innerHTML=Store.online()
   ? '🌐 <b>Modo online:</b> as sugestões e comentários são compartilhados com todos os visitantes.'
-  : 'ℹ️ <b>Modo local:</b> as sugestões ficam salvas apenas neste navegador. (Para compartilhar com todos, configure o banco de dados — veja as instruções no código.)';
 document.getElementById('statusCom').className=Store.online()?'ok':'aviso';
 
 Promise.all([Store.list('sugestoes'),Store.list('comentarios')]).then(function(r){
