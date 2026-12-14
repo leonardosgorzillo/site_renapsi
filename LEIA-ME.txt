@@ -1,0 +1,29 @@
+PASTA DE FOTOS
+==============
+Baixe ou tire as fotos e salve nesta pasta com o nome do local + número.
+Não precisa editar nenhum código: o site procura os arquivos sozinho.
+
+NOME DO ARQUIVO = [local]-[número].[extensão]     (número de 1 a 4)
+
+Locais:
+  cantareira   Serra da Cantareira
+  bosque       Bosque Maia
+  patos        Lago dos Patos
+  getulio      Praça Getúlio Vargas
+  pimentas     Pimentas
+  bonsucesso   Bonsucesso
+  cumbica      Cumbica
+  cecap        Cecap
+  taboao       Taboão
+  galvao       Vila Galvão
+
+Exemplos:  pimentas-1.jpg   pimentas-2.jpg   bosque-1.png   taboao-1.webp
+
+Regras:
+- Extensões aceitas: .jpg  .jpeg  .png  .webp  (minúsculas).
+- Tudo minúsculo, sem espaços e sem acentos.
+- No Windows a extensão pode estar escondida: se o arquivo aparecer como
+  "pimentas-1.jpg" mas o nome real for "pimentas-1.jpg.jpg", a foto não carrega.
+- Prefira fotos de até ~500 KB (reduza se o arquivo vier muito grande).
+- Evite mostrar o rosto de pessoas. Se a foto não for sua, confirme a licença.
+- Locais sem foto na pasta usam a busca automática do Wikimedia Commons.

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onde está o verde? — Guarulhos, a cidade que queremos</title>
+<meta name="description" content="Mapa interativo das áreas verdes de Guarulhos e dos bairros que precisam de mais árvores e praças. Participe com comentários e sugestões.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <small>Projeto • Cidades, Mobilidade e Infraestrutura — Eixo 4</small>
+  <h1>🌳 Onde está o verde?</h1>
+  <p>Mapa interativo e campanha <b>“Mais verde no meu bairro”</b>: onde Guarulhos precisa de mais árvores, praças e áreas verdes. <b>Participe:</b> escolha um local perto de você e deixe sua sugestão de melhoria.</p>
+  <p style="margin-top:14px;font-size:.95rem"><b>Grupo:</b> <span contenteditable="true" style="border-bottom:1px dashed #fff;padding:0 6px">(escreva aqui os nomes dos integrantes)</span> &nbsp;•&nbsp; <b>Turma:</b> <span contenteditable="true" style="border-bottom:1px dashed #fff;padding:0 6px">(turma)</span></p>
+</header>
+
+<nav>
+  <a href="#problema">1. Problema</a>
+  <a href="#mapa-sec">2. Mapa</a>
+  <a href="#locais">3. Locais, fotos e comentários</a>
+  <a href="#campo">4. Pesquisa de campo</a>
+  <a href="#solucao">5. Solução</a>
+  <a href="#campanha">6. Campanha</a>
+  <a href="#conclusao">7. Conclusão</a>
+</nav>
+
+<section id="problema">
+  <h2>1. O problema identificado</h2>
+  <p class="sub">Pergunta norteadora: se tivéssemos o poder de transformar Guarulhos, qual problema resolveríamos primeiro?</p>
+  <div class="card" style="margin-bottom:16px">
+    <p>Guarulhos é uma das maiores cidades do estado de São Paulo, com muito comércio, indústria, rodovias e o maior aeroporto do país. Esse crescimento deixa muitas áreas <b>com muito concreto e asfalto e poucas árvores</b>. Ao mesmo tempo, a cidade guarda uma grande reserva de mata ao norte (Serra da Cantareira), de modo que o verde <b>não está distribuído por igual</b>: tem bairros com áreas verdes e bairros que quase não têm.</p>
+    <p><b>Nossa hipótese:</b> alguns bairros mais adensados e distantes dos parques sofrem com mais calor, menos sombra, menos lazer ao ar livre e mais risco de alagamento, e precisam de arborização e de pequenos espaços verdes.</p>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>☀️ Calor urbano</h3>Árvores dão sombra e ajudam a reduzir a temperatura. Ruas sem árvores esquentam mais (efeito de “ilha de calor”).</div>
+    <div class="card"><h3>🌧️ Chuva e drenagem</h3>Solo com vegetação absorve água. Áreas muito impermeabilizadas aumentam a chance de alagamentos.</div>
+    <div class="card"><h3>🫁 Ar e saúde</h3>Vegetação ajuda a filtrar poeira e a melhorar o conforto no entorno de vias movimentadas.</div>
+    <div class="card"><h3>👨‍👩‍👧 Convivência</h3>Praças e parques são espaços de lazer, esporte e encontro, principalmente para quem tem pouco acesso a outras opções.</div>
+  </div>
+  <h2 style="margin-top:34px;font-size:1.3rem">Como investigamos (etapas do projeto)</h2>
+  <ol class="passos">
+    <li><b>Identificar</b>Falta de áreas verdes em alguns bairros.</li>
+    <li><b>Investigar</b>Onde, quem é afetado e quais as causas.</li>
+    <li><b>Propor</b>Arborização, praças e participação dos moradores.</li>
+    <li><b>Desenvolver</b>Mapa interativo + campanha digital.</li>
+    <li><b>Apresentar</b>Problema, proposta e benefícios.</li>
+  </ol>
+</section>
+
+<section id="mapa-sec" style="padding-top:0">
+  <h2>2. Mapa interativo: “Onde está o verde?”</h2>
+  <p class="sub">Clique nos pontos para ver detalhes. Use <b>“Perto de mim”</b> para ver os locais mais próximos de você. Para sugerir um local novo, <b>clique em qualquer ponto do mapa</b>.</p>
+  <div class="stat">
+    <div><b id="nLocais">0</b>locais no mapa</div>
+    <div><b id="nSug">0</b>sugestões da comunidade</div>
+    <div><b id="nCom">0</b>comentários</div>
+  </div>
+  <div class="barra-tools" id="filtros">
+    <button class="chip on" data-f="todos">Todos</button>
+    <button class="chip" data-f="ref">🟢 Áreas verdes existentes</button>
+    <button class="chip" data-f="alta">🔴 Prioridade alta</button>
+    <button class="chip" data-f="media">🟡 Prioridade média</button>
+    <button class="chip" data-f="sug">🔵 Sugeridos pela comunidade</button>
+    <button class="btn" id="btnPerto" style="margin-left:auto">📍 Perto de mim</button>
+  </div>
+  <div id="mapa"></div>
+  <div class="legenda">
+    <span><i style="background:#2e9e5f"></i>Área verde de referência</span>
+    <span><i style="background:#c0392b"></i>Precisa de mais verde (alta)</span>
+    <span><i style="background:#e8a317"></i>Precisa de mais verde (média)</span>
+    <span><i style="background:#2b6cb0"></i>Sugestão da comunidade</span>
+    <span><i style="background:#111"></i>Você</span>
+  </div>
+  <p class="aviso" style="margin-top:14px">⚠️ As posições dos locais pré-cadastrados são <b>aproximadas</b> (nível de bairro) e a prioridade é uma <b>hipótese do grupo</b>, a ser confirmada na pesquisa de campo (seção 4). Use os botões do Google Maps para ver o lugar exato.</p>
+
+  <div class="card" id="formSug">
+    <h3>➕ Sugerir um novo local</h3>
+    <p style="margin:0 0 10px;font-size:.9rem">Ponto escolhido no mapa: <b id="sugCoord"></b></p>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+      <input type="text" id="sugNome" placeholder="Nome do local (ex.: Praça da minha rua)" maxlength="80">
+      <input type="text" id="sugBairro" placeholder="Bairro" maxlength="60">
+    </div>
+    <textarea id="sugTxt" style="margin-top:8px" placeholder="Por que esse lugar precisa de mais verde? (pouca sombra, praça abandonada, terreno vazio...)" maxlength="400"></textarea>
+    <div class="links">
+      <button class="btn" id="sugSalvar">Salvar sugestão</button>
+      <button class="btn sec" id="sugCancelar">Cancelar</button>
+    </div>
+  </div>
+</section>
+
+<section id="locais" style="padding-top:0">
+  <h2>3. Locais, fotos e comentários</h2>
+  <p class="sub">Escolha um local, veja fotos, abra no Google Maps e <b>deixe sua sugestão de melhoria</b>. Fotos automáticas vêm do Wikimedia Commons (com crédito); o grupo pode adicionar as fotos tiradas no local.</p>
+  <div id="statusCom" class="aviso" style="margin-bottom:14px"></div>
+  <div class="barra-tools">
+    <select id="selLocal" style="max-width:340px"><option value="">Escolher um local…</option></select>
+    <span id="infoOrdem" style="font-size:.88rem;color:#51655a"></span>
+  </div>
+  <div id="lista" class="grid" style="grid-template-columns:1fr"></div>
+</section>
+
+<section id="campo" style="padding-top:0">
+  <h2>4. Pesquisa de campo</h2>
+  <p class="sub">Roteiro para o grupo confirmar, em cada local, se a hipótese é verdadeira.</p>
+  <div class="card">
+    <b>Checklist de observação</b> <span id="pct" style="float:right;color:var(--verde);font-weight:700">0%</span>
+    <div class="prog"><div id="barra"></div></div>
+    <ul class="ck" id="checks"></ul>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <b>Perguntas para entrevistar moradores</b>
+    <ol>
+      <li>Há quanto tempo você mora no bairro?</li>
+      <li>Onde você vai quando quer passear ao ar livre? Fica longe?</li>
+      <li>A rua e a praça mais próximas têm sombra e árvores suficientes?</li>
+      <li>Você sente muito calor no verão? Já viu alagamentos perto de casa?</li>
+      <li>Você participaria do plantio ou do cuidado de uma praça do bairro?</li>
+    </ol>
+    <b>Anotações do grupo</b>
+    <textarea placeholder="Escreva aqui os resultados da pesquisa de campo e das entrevistas..."></textarea>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <b>Fontes consultadas</b>
+    <p style="font-size:.88rem;color:#5b7165;margin:4px 0 8px">Pontos de partida encontrados na pesquisa. <b>Abra e confira cada link antes de entregar</b> e acrescente as fontes que o grupo realmente usar (IBGE, notícias, entrevistas).</p>
+    <ul style="font-size:.92rem">
+      <li><a href="https://www.guarulhos.sp.gov.br/sites/default/files/2023-07/Floresta%20Gru_Final_15.12.22.docx.pdf" target="_blank" rel="noopener">Prefeitura de Guarulhos — ficha técnica dos parques (documento “Floresta Gru”)</a></li>
+      <li><a href="https://www.gazetasp.com.br/gazeta-mais/tres-parques-em-guarulhos-para-conhecer-natureza-sem-sair-da-grande/" target="_blank" rel="noopener">Gazeta SP — Três parques em Guarulhos para conhecer natureza</a></li>
+      <li><a href="https://www.quintoandar.com.br/guias/?p=421622" target="_blank" rel="noopener">QuintoAndar — Áreas verdes: melhores parques em Guarulhos</a></li>
+      <li><a href="https://commons.wikimedia.org/wiki/File:Fotografia_hist%C3%B3rica_de_Guarulhos_70.jpg" target="_blank" rel="noopener">Wikimedia Commons — foto histórica do Bosque Maia</a></li>
+    </ul>
+    <textarea placeholder="Outras fontes do grupo: IBGE Cidades, reportagens, entrevistas..."></textarea>
+  </div>
+</section>
+
+<section id="solucao" style="padding-top:0">
+  <h2>5. Nossa proposta de solução</h2>
+  <p class="sub">Ações possíveis para levar mais verde aos bairros que mais precisam.</p>
+  <div class="tabwrap">
+  <table>
+    <thead><tr><th>Ação</th><th>Onde aplicar</th><th>Benefício</th></tr></thead>
+    <tbody>
+      <tr><td><b>Arborização de calçadas</b> com espécies nativas adequadas à rua</td><td>Ruas largas e avenidas sem sombra</td><td>Sombra, menos calor, calçada mais agradável</td></tr>
+      <tr><td><b>Praças e “mini-parques”</b> em terrenos ociosos</td><td>Bairros longe de parques</td><td>Lazer e convivência perto de casa</td></tr>
+      <tr><td><b>Áreas permeáveis e jardins de chuva</b></td><td>Pontos com histórico de alagamento</td><td>Mais absorção de água da chuva</td></tr>
+      <tr><td><b>Hortas e jardins comunitários</b> nas escolas e praças</td><td>Escolas e centros comunitários</td><td>Educação ambiental e participação</td></tr>
+      <tr><td><b>Cuidado e manutenção</b> das áreas verdes que já existem</td><td>Praças já existentes, hoje mal cuidadas</td><td>Uso seguro e contínuo dos espaços</td></tr>
+      <tr><td><b>Corredores verdes</b> ligando praças e parques</td><td>Eixos entre bairros</td><td>Mais conexão, biodiversidade e caminhadas seguras</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Quem pode ajudar?</h3>
+    Prefeitura (secretarias de meio ambiente e obras), escolas, associações de moradores, comerciantes, empresas locais e os próprios estudantes. O plantio deve ser orientado por técnicos, que sabem quais espécies são adequadas para fiação, calçada e clima.
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>📊 O que a comunidade está pedindo</h3>
+    <p style="margin:0 0 8px;font-size:.9rem">Resumo automático das sugestões enviadas pelos visitantes, por tipo de melhoria.</p>
+    <div id="resumo">Ainda não há comentários.</div>
+  </div>
+</section>
+
+<section id="campanha" style="padding-top:0">
+  <h2>6. Campanha digital: “Mais verde no meu bairro”</h2>
+  <p class="sub">Escolha o bairro e gere o texto de uma peça para redes sociais.</p>
+  <div class="card">
+    <label><b>Bairro:</b>
+      <select id="selBairro" style="max-width:300px;display:inline-block;margin:0 10px"></select>
+    </label>
+    <button class="btn" id="btnGerar">Gerar peça</button>
+    <div id="peca" style="margin-top:16px;background:linear-gradient(135deg,#14532d,#2e9e5f);color:#fff;border-radius:16px;padding:26px;max-width:520px;display:none">
+      <div style="font-size:.8rem;letter-spacing:.1em;opacity:.85">#MAISVERDENOMEUBAIRRO</div>
+      <div id="pecaTit" style="font-size:1.6rem;font-weight:800;margin:8px 0"></div>
+      <div id="pecaTxt"></div>
+      <div style="margin-top:14px;font-weight:700">🌱 Plante, cuide, participe.</div>
+    </div>
+    <div class="links" id="pecaAcoes" style="display:none">
+      <button class="btn sec" id="btnCopiar">Copiar texto</button>
+    </div>
+  </div>
+</section>
+
+<section id="conclusao" style="padding-top:0">
+  <h2>7. Benefícios e conclusão</h2>
+  <div class="card">
+    <p>Mais áreas verdes tornam o bairro mais <b>fresco</b>, mais <b>seguro para caminhar</b>, melhor para o <b>lazer</b> e mais <b>preparado para a chuva</b>. Reconhecer onde o verde falta é o primeiro passo para que moradores e poder público decidam, juntos, onde investir.</p>
+    <textarea placeholder="Conclusão do grupo: o que aprendemos e o que gostaríamos de ver em Guarulhos?"></textarea>
+    <div class="links"><button class="btn" onclick="window.print()">🖨️ Imprimir / salvar em PDF</button></div>
+  </div>
+</section>
+
+<footer>
+  Projeto “Guarulhos: a cidade que queremos” • Eixo 4 — Áreas verdes e sustentabilidade urbana<br>
+  Mapa: © colaboradores do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> • Fotos: <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> (créditos em cada imagem) • Locais e rotas: Google Maps
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
