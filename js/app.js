@@ -374,10 +374,6 @@ document.getElementById('btnCopiar').onclick=function(){
 };
 
 /* ---------- início ---------- */
-document.getElementById('statusCom').innerHTML=Store.online()
-  ? '🌐 <b>Modo online:</b> as sugestões e comentários são compartilhados com todos os visitantes.'
-document.getElementById('statusCom').className=Store.online()?'ok':'aviso';
-
 Promise.all([Store.list('sugestoes'),Store.list('comentarios')]).then(function(r){
   r[0].forEach(function(p){
     if(!p||!p.id||isNaN(p.lat)||isNaN(p.lng)){return;}
