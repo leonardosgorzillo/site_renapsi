@@ -14,7 +14,7 @@
   <small>Projeto • Cidades, Mobilidade e Infraestrutura — Eixo 4</small>
   <h1>🌳 Onde está o verde?</h1>
   <p>Mapa interativo e campanha <b>“Mais verde no meu bairro”</b>: onde Guarulhos precisa de mais árvores, praças e áreas verdes. <b>Participe:</b> escolha um local perto de você e deixe sua sugestão de melhoria.</p>
- <p style="margin-top:14px;font-size:.95rem"><b>Grupo:</b> Leonardo S. - Karen - Pedro J. - Flávia - Samilly &nbsp;•&nbsp; <b>Turma:</b> Tarde de quinta-feira</p>
+  <p style="margin-top:14px;font-size:.95rem"><b>Grupo:</b> Leonardo S. - Karen - Pedro J. - Flávia - Samilly &nbsp;•&nbsp; <b>Turma:</b> Tarde de quinta-feira</p>
 </header>
 
 <nav>
@@ -91,14 +91,18 @@
   </div>
 </section>
 
+
+
 <section id="locais" style="padding-top:0">
   <h2>3. Locais, fotos e comentários</h2>
-  <p class="sub">Escolha um local, veja fotos, abra no Google Maps e <b>envie sua sugestão de melhoria pelo nosso formulário</b>. Fotos automáticas vêm do Wikimedia Commons (com crédito); o grupo pode adicionar as fotos tiradas no local.</p>
-  <div class="card" style="margin-bottom:16px">
-    <h3>📝 Deixe sua sugestão de melhoria</h3>
-    <p style="margin:0 0 12px;font-size:.95rem">Tem uma sugestão de melhoria para algum bairro, rua ou praça de Guarulhos? Participe respondendo ao nosso formulário:</p>
-    <a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLScN2YdSRAAhfUqL7yS3-gTSgdv9z1F97YAgfl4XHj9PCnIuRw/viewform?usp=publish-editor" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Abrir formulário de sugestões</a>
+  <p class="sub">Escolha um local, veja fotos, abra no Google Maps e <b>deixe sua sugestão de melhoria</b>. Fotos automáticas vêm do Wikimedia Commons (com crédito); o grupo pode adicionar as fotos tiradas no local.</p>
+  <div id="statusCom" class="aviso" style="margin-bottom:14px"></div>
+  <div class="barra-tools">
+    <select id="selLocal" style="max-width:340px"><option value="">Escolher um local…</option></select>
+    <span id="infoOrdem" style="font-size:.88rem;color:#51655a"></span>
   </div>
+  <div id="lista" class="grid" style="grid-template-columns:1fr"></div>
+</section>
 
 <section id="campo" style="padding-top:0">
   <h2>4. Pesquisa de campo</h2>
@@ -157,6 +161,33 @@
     <h3>📊 O que a comunidade está pedindo</h3>
     <p style="margin:0 0 8px;font-size:.9rem">Resumo automático das sugestões enviadas pelos visitantes, por tipo de melhoria.</p>
     <div id="resumo">Ainda não há comentários.</div>
+  </div>
+</section>
+
+<section id="campanha" style="padding-top:0">
+  <h2>6. Campanha digital: “Mais verde no meu bairro”</h2>
+  <p class="sub">Escolha o bairro e gere o texto de uma peça para redes sociais.</p>
+  <div class="card">
+    <label><b>Bairro:</b>
+      <select id="selBairro" style="max-width:300px;display:inline-block;margin:0 10px"></select>
+    </label>
+    <button class="btn" id="btnGerar">Gerar peça</button>
+    <div id="peca" style="margin-top:16px;background:linear-gradient(135deg,#14532d,#2e9e5f);color:#fff;border-radius:16px;padding:26px;max-width:520px;display:none">
+      <div style="font-size:.8rem;letter-spacing:.1em;opacity:.85">#MAISVERDENOMEUBAIRRO</div>
+      <div id="pecaTit" style="font-size:1.6rem;font-weight:800;margin:8px 0"></div>
+      <div id="pecaTxt"></div>
+      <div style="margin-top:14px;font-weight:700">🌱 Plante, cuide, participe.</div>
+    </div>
+    <div class="links" id="pecaAcoes" style="display:none">
+      <button class="btn sec" id="btnCopiar">Copiar texto</button>
+    </div>
+  </div>
+</section>
+
+<section id="conclusao" style="padding-top:0">
+  <h2>7. Benefícios e conclusão</h2>
+  <div class="card">
+    <p>Mais áreas verdes tornam o bairro mais <b>fresco</b>, mais <b>seguro para caminhar</b>, melhor para o <b>lazer</b> e mais <b>preparado para a chuva</b>. Reconhecer onde o verde falta é o primeiro passo para que moradores e poder público decidam, juntos, onde investir.</p>
   </div>
 </section>
 
