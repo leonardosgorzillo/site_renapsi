@@ -15,7 +15,7 @@ var Store={
     }).catch(function(){return lsGet('gru_'+col);});
   },
   add:function(col,obj){
-    var l=lsGet('gru_'+col);l.push(obj);lsSet('gru_'+col,l); /* cópia local sempre */
+    var l=lsGet('gru_'+col);l.push(obj);lsSet('gru_'+col,l);
     if(!DB_URL){return Promise.resolve();}
     return fetch(DB_URL.replace(/\/$/,'')+'/'+col+'.json',{method:'POST',body:JSON.stringify(obj)}).catch(function(){});
   }
@@ -25,14 +25,13 @@ var Store={
 var COR={ref:'#2e9e5f',alta:'#c0392b',media:'#e8a317',sug:'#2b6cb0'};
 var ROT={ref:'Área verde de referência',alta:'Prioridade alta',media:'Prioridade média',sug:'Sugestão da comunidade'};
 var TAG={ref:'t-ref',alta:'t-alta',media:'t-media',sug:'t-sug'};
-var CATS=['Mais árvores','Praça / lazer','Acessibilidade','Iluminação e segurança','Limpeza e manutenção','Drenagem / alagamento','Outro'];
 
-var PLACES=LOCAIS.slice(), COMENTS=[], userPos=null, filtroAtual='todos';
+var PLACES=LOCAIS.slice(), userPos=null, filtroAtual='todos';
 var markers={}, userMarker=null, tempMarker=null, tempLatLng=null;
 
 function gmaps(p){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.busca);}
 function street(p){return 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+p.lat+','+p.lng;}
-function rota(p){return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(p.busca)+(p.sug?'':'');}
+function rota(p){return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(p.busca);}
 function gembed(p){return 'https://www.google.com/maps?q='+encodeURIComponent(p.busca)+'&output=embed';}
 
 /* ---------- mapa ---------- */
@@ -42,7 +41,7 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribu
 function addMarker(p){
   var m=L.circleMarker([p.lat,p.lng],{radius:p.tipo==='ref'?11:10,color:'#fff',weight:2,fillColor:COR[p.tipo],fillOpacity:.95}).addTo(map);
   m.bindPopup('<b>'+esc(p.nome)+'</b><br><small>'+ROT[p.tipo]+'</small><p style="margin:6px 0;max-width:240px">'+esc(p.txt).slice(0,160)+(p.txt.length>160?'…':'')+'</p>'+
-    '<a href="'+gmaps(p)+'" target="_blank" rel="noopener">📍 Google Maps</a> &nbsp; <a href="#" onclick="irCard(\''+p.id+'\');return false">💬 Comentar</a>');
+    '<a href="'+gmaps(p)+'" target="_blank" rel="noopener">📍 Google Maps</a> &nbsp; <a href="#" onclick="irCard(\''+p.id+'\');return false">📍 Ver detalhes</a>');
   m.tipo=p.tipo;markers[p.id]=m;
 }
 LOCAIS.forEach(addMarker);
@@ -160,13 +159,7 @@ function renderCards(){
       '<a class="btn sec" target="_blank" rel="noopener" href="'+rota(p)+'">🧭 Como chegar</a>'+
       '<button class="btn sec" data-mapa="'+p.id+'">🗺️ Ver no mapa</button>'+
       '<button class="btn sec" data-gm="'+p.id+'">🗺️ Mapa do Google aqui</button>'+
-      '</div><div class="gmbox"></div>'+
-      '<div class="com" data-com="'+p.id+'"><h4>💬 Sugestões de melhoria (<span class="nc">0</span>)</h4><div class="lc"></div>'+
-      '<form data-form="'+p.id+'">'+
-      '<input type="text" name="nome" placeholder="Seu nome (ou apelido)" maxlength="40" required>'+
-      '<select name="cat">'+CATS.map(function(c){return '<option>'+c+'</option>';}).join('')+'</select>'+
-      '<textarea class="full" name="texto" placeholder="O que poderia melhorar aqui? (ex.: plantar árvores na calçada, revitalizar a praça...)" maxlength="500" required></textarea>'+
-      '<div class="full"><button class="btn" type="submit">Enviar sugestão</button></div></form></div></div>';
+      '</div><div class="gmbox"></div></div>';
     lista.appendChild(d);
     d.querySelector('input[type=file]').addEventListener('change',function(ev){
       var f=ev.target.files[0];if(!f){return;}
@@ -175,7 +168,6 @@ function renderCards(){
       box.innerHTML='<img alt="Foto do grupo em '+esc(p.nome)+'"><figcaption>Foto do grupo: '+esc(p.nome)+'</figcaption>';
       box.querySelector('img').src=URL.createObjectURL(f);
     });
-    renderComents(p.id);
     obs.observe(d);
   });
   aplicaFiltro();
@@ -193,35 +185,8 @@ document.getElementById('lista').addEventListener('click',function(e){
     box.innerHTML=box.innerHTML?'':'<iframe class="mapaG" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="'+gembed(q)+'" title="Google Maps"></iframe>';
   }
 });
-document.getElementById('lista').addEventListener('submit',function(e){
-  var f=e.target.closest('form[data-form]');if(!f){return;}
-  e.preventDefault();
-  var id=f.dataset.form,nome=f.elements['nome'].value.trim(),texto=f.elements['texto'].value.trim();
-  if(nome.length<2||texto.length<5){return;}
-  var c={pid:id,nome:nome,cat:f.elements['cat'].value,texto:texto,ts:Date.now()};
-  Store.add('comentarios',c);COMENTS.push(c);
-  f.elements['texto'].value='';
-  renderComents(id);atualizaStats();
-});
-function renderComents(id){
-  var box=document.querySelector('[data-com="'+id+'"]');if(!box){return;}
-  var l=COMENTS.filter(function(c){return c.pid===id;}).sort(function(a,b){return b.ts-a.ts;});
-  box.querySelector('.nc').textContent=l.length;
-  var lc=box.querySelector('.lc');lc.innerHTML='';
-  if(!l.length){var v=document.createElement('div');v.style.cssText='font-size:.88rem;color:#68796f;margin-bottom:8px';v.textContent='Seja o primeiro a sugerir uma melhoria para este local.';lc.appendChild(v);}
-  l.slice(0,30).forEach(function(c){
-    var it=document.createElement('div');it.className='com-item';
-    var b=document.createElement('b');b.textContent=c.nome;
-    var cat=document.createElement('span');cat.className='cat';cat.textContent=c.cat||'Outro';
-    var br=document.createElement('div');br.textContent=c.texto;
-    var s=document.createElement('small');s.textContent=new Date(c.ts).toLocaleDateString('pt-BR');
-    it.appendChild(b);it.appendChild(cat);it.appendChild(br);it.appendChild(s);lc.appendChild(it);
-  });
-}
 
 /* ---------- fotos ---------- */
-/* 1) usa as fotos listadas em js/dados.js (arquivos da pasta fotos/ ou links)
-   2) se o local não tiver foto, busca no Wikimedia Commons (com crédito) */
 var obs=new IntersectionObserver(function(es){
   es.forEach(function(en){
     if(!en.isIntersecting){return;}
@@ -252,8 +217,6 @@ function galeria(box,p,itens){
   return main;
 }
 
-/* Fotos da pasta fotos/: basta salvar o arquivo com o nome certo, ex.: pimentas-1.jpg, pimentas-2.png
-   (nome do local + número de 1 a 4; extensões aceitas: jpg, jpeg, png, webp) */
 var EXTS=['jpg','jpeg','png','webp'];
 function sondaFoto(base,n,i,cb){
   if(i>=EXTS.length){cb(null);return;}
@@ -302,50 +265,10 @@ function buscaCommons(p,box){
   }).catch(function(){semFoto(box,'Não foi possível carregar fotos agora.');});
 }
 
-/* ---------- baixar comentários em .txt ---------- */
-/* Gera o arquivo "comentarios-guarulhos.txt" no aparelho de quem clicou, com
-   nome, local, categoria e comentário de tudo que este navegador conhece. */
-function baixarTxt(){
-  var nomeLocal=function(id){var p=PLACES.find(function(x){return x.id===id;});return p?p.nome:'(local removido)';};
-  var fmt=function(ts){return new Date(ts).toLocaleString('pt-BR');};
-  var L=['COMENTÁRIOS — ONDE ESTÁ O VERDE? (GUARULHOS)','Arquivo gerado em: '+fmt(Date.now()),'Total de comentários: '+COMENTS.length,'','========================================',''];
-  if(!COMENTS.length){L.push('(Nenhum comentário ainda.)','');}
-  COMENTS.slice().sort(function(a,b){return a.ts-b.ts;}).forEach(function(c){
-    L.push('Nome: '+c.nome,'Local: '+nomeLocal(c.pid),'Categoria: '+(c.cat||'Outro'),
-           'Comentário: '+String(c.texto).replace(/\r?\n/g,' '),'Data: '+fmt(c.ts),'----------------------------------------','');
-  });
-  var sug=PLACES.filter(function(p){return p.sug;});
-  if(sug.length){
-    L.push('','LOCAIS SUGERIDOS PELOS VISITANTES','========================================','');
-    sug.forEach(function(p){
-      L.push('Local: '+p.nome,'Bairro: '+p.bairro,'Motivo: '+String(p.txt).replace(/\r?\n/g,' '),
-             'Posição: '+p.lat.toFixed(5)+', '+p.lng.toFixed(5),'----------------------------------------','');
-    });
-  }
-  var blob=new Blob(['\uFEFF'+L.join('\r\n')],{type:'text/plain;charset=utf-8'});
-  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='comentarios-guarulhos.txt';
-  document.body.appendChild(a);a.click();document.body.removeChild(a);
-  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
-}
-document.getElementById('btnTxt').onclick=baixarTxt;
-
-/* ---------- estatísticas e resumo ---------- */
+/* ---------- estatísticas ---------- */
 function atualizaStats(){
   document.getElementById('nLocais').textContent=PLACES.length;
   document.getElementById('nSug').textContent=PLACES.filter(function(p){return p.sug;}).length;
-  document.getElementById('nCom').textContent=COMENTS.length;
-  var cont={};COMENTS.forEach(function(c){var k=c.cat||'Outro';cont[k]=(cont[k]||0)+1;});
-  var ks=Object.keys(cont).sort(function(a,b){return cont[b]-cont[a];});
-  var r=document.getElementById('resumo');
-  if(!ks.length){r.textContent='Ainda não há comentários.';return;}
-  var mx=cont[ks[0]];r.innerHTML='';
-  ks.forEach(function(k){
-    var row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:10px;margin:6px 0;font-size:.9rem';
-    var n=document.createElement('span');n.style.cssText='width:190px;flex:none';n.textContent=k;
-    var bar=document.createElement('div');bar.style.cssText='height:14px;border-radius:99px;background:#2e9e5f;width:'+Math.max(6,cont[k]/mx*60)+'%';
-    var v=document.createElement('b');v.textContent=cont[k];
-    row.appendChild(n);row.appendChild(bar);row.appendChild(v);r.appendChild(row);
-  });
 }
 
 /* ---------- checklist ---------- */
@@ -374,13 +297,12 @@ document.getElementById('btnCopiar').onclick=function(){
 };
 
 /* ---------- início ---------- */
-Promise.all([Store.list('sugestoes'),Store.list('comentarios')]).then(function(r){
-  r[0].forEach(function(p){
+Store.list('sugestoes').then(function(r){
+  r.forEach(function(p){
     if(!p||!p.id||isNaN(p.lat)||isNaN(p.lng)){return;}
     if(PLACES.some(function(x){return x.id===p.id;})){return;}
     p.tipo='sug';p.sug=true;PLACES.push(p);addMarker(p);
   });
-  COMENTS=r[1].filter(function(c){return c&&c.pid&&c.texto;});
   preencheSelects();renderCards();atualizaStats();
 });
 preencheSelects();renderCards();atualizaStats();
